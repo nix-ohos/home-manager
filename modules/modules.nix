@@ -58,6 +58,7 @@ let
       ./systemd.nix
       ./targets/darwin
       ./targets/generic-linux.nix
+      ./targets/ohos.nix
       ./wayland.nix
       ./xresources.nix
       ./xsession.nix
