@@ -11,6 +11,7 @@ let
   # The private storage of the terminal app (HiShell), where Nix lives. The
   # same path on every device.
   appStorage = "/data/storage/el2/base/files";
+  caBundle = "${pkgs.cacert}/etc/ssl/certs/ca-bundle.crt";
 in
 {
   options.targets.ohos = {
@@ -19,15 +20,14 @@ in
       default = pkgs.stdenv.hostPlatform.isOHOS or false;
       defaultText = lib.literalExpression "pkgs.stdenv.hostPlatform.isOHOS";
       description = ''
-        Whether to adapt the user environment to HarmonyOS, as its Nix
-        installer does:
+        Whether to apply the HarmonyOS session defaults.
 
-        - temporary files go to the terminal app's storage rather than the
-          home directory, which the system sets `TMPDIR` to: `/tmp` is
-          read-only, and the home directory (hmdfs) cannot hold Unix sockets;
-        - so do runtime files (`XDG_RUNTIME_DIR`), for the same reason;
-        - `XDG_CONFIG_HOME` is the same in HiShell, which points it at its
-          private storage, and in ssh sessions.
+        - Temporary and runtime files use the terminal app's private storage.
+          `/tmp` is read-only and the home directory cannot hold Unix sockets.
+        - `XDG_CONFIG_HOME` uses {option}`xdg.configHome` in both HiShell and
+          SSH sessions.
+        - TLS clients use the Nixpkgs CA bundle because the standard
+          certificate paths do not exist on HarmonyOS.
       '';
     };
   };
@@ -41,6 +41,10 @@ in
       TMPDIR = "${appStorage}/tmp";
       XDG_RUNTIME_DIR = "${appStorage}/run";
       XDG_CONFIG_HOME = config.xdg.configHome;
+      SSL_CERT_FILE = lib.mkDefault caBundle;
+      NIX_SSL_CERT_FILE = lib.mkDefault caBundle;
+      GIT_SSL_CAINFO = lib.mkDefault caBundle;
+      CURL_CA_BUNDLE = lib.mkDefault caBundle;
     };
 
     home.activation.ohosDirectories = lib.hm.dag.entryBefore [ "writeBoundary" ] ''

@@ -197,6 +197,7 @@ import nmtSrc {
           ./modules/targets-darwin
           # keep-sorted end
         ]
+        ++ lib.optionals (pkgs.stdenv.hostPlatform.isOHOS or false) [ ./modules/targets-ohos ]
         ++ lib.optionals isLinux [
           # keep-sorted start case=no numeric=yes
           ./modules/config/home-cursor
