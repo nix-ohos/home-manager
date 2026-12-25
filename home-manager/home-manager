@@ -273,6 +273,12 @@ function doInit() {
     local homeManagerUrl="github:nix-community/home-manager"
     local nixpkgsUrl="github:nixos/nixpkgs/nixpkgs-unstable"
 
+    # Only these forks support HarmonyOS.
+    if [[ $(uname -s) == HarmonyOS ]]; then
+        homeManagerUrl="github:nix-ohos/home-manager/ohos-26.11"
+        nixpkgsUrl="github:nix-ohos/nixpkgs/ohos-26.11"
+    fi
+
     while (( $# > 0 )); do
         local opt="$1"
         shift
