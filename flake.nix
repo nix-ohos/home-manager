@@ -1,7 +1,8 @@
 {
   description = "Home Manager for Nix";
 
-  inputs.nixpkgs.url = "https://channels.nixos.org/nixpkgs-unstable/nixexprs.tar.zst";
+  # Only this fork of Nixpkgs supports HarmonyOS.
+  inputs.nixpkgs.url = "github:nix-ohos/nixpkgs/ohos-26.11";
 
   outputs =
     {
