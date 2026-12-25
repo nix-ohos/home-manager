@@ -12,6 +12,11 @@ let
   # same path on every device.
   appStorage = "/data/storage/el2/base/files";
   caBundle = "${pkgs.cacert}/etc/ssl/certs/ca-bundle.crt";
+  # The shell setup that the Nix installer for HarmonyOS writes.
+  nixShellSetup = "${appStorage}/nix/etc/profile.d/nix-ohos.sh";
+  loadNix = ''
+    if [ -e ${nixShellSetup} ]; then . ${nixShellSetup}; fi
+  '';
 in
 {
   options.targets.ohos = {
@@ -30,6 +35,8 @@ in
           certificate paths do not exist on HarmonyOS.
         - Home Manager assumes that Nix uses XDG base directories, as the Nix
           installer for HarmonyOS configures it to.
+        - The shells that Home Manager configures load Nix, which the lines
+          the Nix installer adds to the shell startup files did.
       '';
     };
   };
@@ -52,6 +59,14 @@ in
       GIT_SSL_CAINFO = lib.mkDefault caBundle;
       CURL_CA_BUNDLE = lib.mkDefault caBundle;
     };
+
+    # Home Manager replaces the startup files of the shells it configures,
+    # and with them the lines that the Nix installer added. A non-login Bash
+    # reads neither .profile nor the session variables; see generic-linux.nix.
+    home.sessionVariablesExtra = loadNix;
+    programs.bash.initExtra = loadNix + ''
+      . "${config.home.profileDirectory}/etc/profile.d/hm-session-vars.sh"
+    '';
 
     home.activation.ohosDirectories = lib.hm.dag.entryBefore [ "writeBoundary" ] ''
       run mkdir -p ${appStorage}/tmp ${appStorage}/run
