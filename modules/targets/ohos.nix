@@ -28,6 +28,8 @@ in
           SSH sessions.
         - TLS clients use the Nixpkgs CA bundle because the standard
           certificate paths do not exist on HarmonyOS.
+        - Home Manager assumes that Nix uses XDG base directories, as the Nix
+          installer for HarmonyOS configures it to.
       '';
     };
   };
@@ -36,6 +38,10 @@ in
     assertions = [
       (lib.hm.assertions.assertPlatform "targets.ohos" pkgs lib.platforms.ohos)
     ];
+
+    # The Nix installer for HarmonyOS sets use-xdg-base-directories in the
+    # global nix.conf, so the profile is ~/.local/state/nix/profile.
+    nix.assumeXdg = lib.mkDefault true;
 
     home.sessionVariables = {
       TMPDIR = "${appStorage}/tmp";
